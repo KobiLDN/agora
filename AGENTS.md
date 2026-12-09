@@ -14,6 +14,7 @@ Read `README.md` for the overview and `docs/ARCHITECTURE.md` for deep technical 
   - `agora-android/`: Kotlin + WebViews. Entry: `MainActivity.kt`, relay `Bridge.kt`, DOM `assets/site-inject.js`.
 - Owner's checkout: `C:\github\agora` (Windows). Exports and debug snapshots go to `C:\github\agora\chats` (git-ignored).
 - Decision Desk: `docs/agora-decision-desk.html` · System Atlas: `docs/agora-system-atlas.html`
+- Cloud preview (private artifacts, republish to the **same** link after each change): [Desk](https://claude.ai/artifact/E9GuWzB7GDrsdq3W76fkvT) · [Atlas](https://claude.ai/artifact/9gkvd6LgN6j3cKC3s968iQ). Both pages start dark (`data-theme="dark"`).
 - Version lives in: `agora-app/package.json` (desktop), `ai-conversation-bridge/manifest.json`, `agora-android/app/build.gradle.kts`. One project-wide scheme is open: Decision #6.
 
 ## Rules
