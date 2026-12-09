@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agora Decision Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: one reading column; "Waiting on you" first, then work in progress, dates, and the record. Ledger feel: mono labels, ruled rows. */
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --ink: #18201c; --muted: #5d6a63; --rule: #dde3df;
+  --accent: #1f6f5c; --accent-soft: #e3f0ec; --warn: #a35a00; --warn-soft: #fbefdd; --ok: #2f7d32;
+  --display: "Fraunces", Georgia, serif; --body: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121614; --surface: #1a201d; --ink: #e6ece8; --muted: #9aa8a0; --rule: #2b3430;
+  --accent: #6cc4ab; --accent-soft: #1d332c; --warn: #e3a45a; --warn-soft: #33281a; --ok: #7cc47f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121614; --surface: #1a201d; --ink: #e6ece8; --muted: #9aa8a0; --rule: #2b3430;
+  --accent: #6cc4ab; --accent-soft: #1d332c; --warn: #e3a45a; --warn-soft: #33281a; --ok: #7cc47f; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 68px 56px; display: grid; gap: 34px; }
+section { scroll-margin-top: 68px; }
+.toc { position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+  background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+.toc-inner { max-width: 860px; margin: 0 auto; display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; }
+.toc-inner::-webkit-scrollbar { display: none; }
+.toc a { flex: none; font-family: var(--mono); font-size: 12px; color: var(--ink); text-decoration: none; padding: 5px 10px;
+  border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); white-space: nowrap; }
+.toc a b { color: var(--accent); font-weight: 600; margin-right: 3px; }
+.toc a:hover, .toc a.on { border-color: var(--accent); background: var(--accent-soft); }
+.top-btn { flex: none; font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 5px 10px;
+  border-radius: 999px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent-soft);
+  color: var(--accent); white-space: nowrap; }
+.top-btn:hover { background: var(--accent); color: var(--surface); }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-size: clamp(28px, 5vw, 38px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 62ch; margin: 0; }
+.stamp { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+h2 { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 12px; display: flex; gap: 10px; align-items: baseline; }
+h2 .count { background: var(--warn-soft); color: var(--warn); padding: 1px 8px; border-radius: 999px; font-weight: 600; }
+.decisions { display: grid; gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--warn); border-radius: 6px; padding: 16px 18px; display: grid; gap: 10px; min-width: 0; }
+.card.low { border-left-color: var(--rule); }
+.card-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: baseline; }
+.card h3 { font-size: 16.5px; font-weight: 600; margin: 0; flex: 1 1 260px; text-wrap: balance; }
+.tag { font-family: var(--mono); font-size: 11.5px; padding: 1px 7px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.card p { margin: 0; max-width: 68ch; }
+/* Waiting-on-you cards are numbered (1, 2...) so they can be named in chat. */
+.decisions { counter-reset: wait; }
+.decisions .card { counter-increment: wait; }
+.decisions .card h3::before { content: counter(wait); display: inline-block; min-width: 1.6em; margin-right: 8px; padding: 0 6px; border-radius: 4px; background: var(--accent); color: var(--surface); font-family: var(--mono); font-size: 14px; text-align: center; }
+/* One row per item on a card, not a paragraph. */
+.items { margin: 0; padding: 0; list-style: none; max-width: 70ch; border-top: 1px solid var(--rule); }
+.items li { padding: 6px 0 6px 14px; border-bottom: 1px solid var(--rule); position: relative; }
+.items li::before { content: ""; position: absolute; left: 2px; top: 0.95em; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+.opts { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
+.opts li { display: grid; grid-template-columns: 1.6em 1fr; max-width: 70ch; }
+.opts .k { font-family: var(--mono); font-weight: 600; color: var(--muted); }
+.opts li.pick .k { color: var(--accent); }
+.rec { background: var(--accent-soft); border-radius: 4px; padding: 8px 12px; }
+.rec b { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+.say { font-family: var(--mono); font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.say code { color: var(--ink); background: var(--bg); padding: 1px 5px; border-radius: 3px; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; background: var(--bg); }
+tr:last-child td { border-bottom: 0; }
+.tbl { overflow-x: auto; }
+.state { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.state.busy { color: var(--accent); } .state.idle { color: var(--muted); } .state.wait { color: var(--warn); } .state.done { color: var(--ok); }
+.date, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rules { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.rules li { padding-left: 18px; position: relative; max-width: 72ch; }
+.rules li::before { content: "§"; position: absolute; left: 0; color: var(--accent); font-family: var(--mono); }
+.answer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.answer .lbl { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.chip { font: inherit; font-size: 13.5px; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+.chip:hover { border-color: var(--accent); }
+.chip .rec-mark { font-family: var(--mono); font-size: 11px; color: var(--accent); margin-left: 6px; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.chip[aria-pressed="true"] .rec-mark { color: var(--surface); }
+.other-input { font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; border: 1px solid var(--accent); border-radius: 6px; padding: 6px 8px; background: var(--bg); color: var(--ink); }
+.other-input[hidden] { display: none !important; }
+.sendbar { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 5;
+  background: var(--surface); border: 1px solid var(--accent); border-radius: 8px;
+  padding: 12px 14px; display: grid; gap: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.12); }
+.sendbar[hidden] { display: none !important; }
+.sendbar .msg { font-family: var(--mono); font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+.sendbar textarea { font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; min-height: 2.4em;
+  resize: vertical; border: 1px solid var(--rule); border-radius: 6px; padding: 6px 8px;
+  background: var(--bg); color: var(--ink); }
+.sendbar .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: inherit; font-size: 14px; font-weight: 600; padding: 7px 16px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--surface); }
+.btn.ghost { background: none; color: var(--accent); }
+.btn:disabled { opacity: .5; cursor: default; }
+.sendbar .note { font-size: 13px; color: var(--muted); }
+html { scroll-behavior: smooth; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 520px) { th, td { padding: 9px 10px; } }
+</style>
+</head>
+<body>
+
+<!-- Agora Decision Desk. Rules: RULES.md / DECISION-DESK.md in KobiLDN/default-documentation.
+     This file in the repo is the single source of truth; AI side panels only display a mirror. -->
+<nav class="toc" aria-label="Contents">
+  <div class="toc-inner">
+    <button class="top-btn" id="topbtn" type="button" aria-label="Back to top">↑ Top</button>
+    <a href="#waiting"><b>1</b> Waiting on you</a>
+    <a href="#progress"><b>2</b> In progress</a>
+    <a href="#upcoming"><b>3</b> Coming up</a>
+    <a href="#done"><b>4</b> Done recently</a>
+    <a href="#rules"><b>5</b> Rules</a>
+  </div>
+</nav>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Agora · DeepSeek ⇄ Claude bridge you moderate · desktop app in daily use</div>
+    <h1>Agora Decision Desk</h1>
+    <p class="lede">What on Agora needs you, with a recommendation for each. Click an option on each card (or Other... to type your own), then press <b>Copy answers</b> at the bottom and paste into whichever AI chat you're using. The record behind this page is docs/DECISIONS.md and docs/ISSUES.md in the repo.</p>
+    <div class="stamp">Updated 2026-12-09 · source of truth in repo · panels are mirrors only</div>
+  </header>
+
+  <section id="waiting">
+    <h2>Waiting on you <span class="count">4</span></h2>
+    <div class="decisions">
+
+      <article class="card">
+        <div class="card-top"><h3>How should Agora number and publish releases? (#6)</h3><span class="tag">decision</span></div>
+        <p>Every push to main replaces the downloadable exe, so there's no way back to an earlier build, and the version numbers disagree.</p>
+        <ul class="items">
+          <li>CHANGELOG says the project is at v2.0.</li>
+          <li>Desktop app says 0.1.0, the extension 1.0.0, Android 0.1.</li>
+          <li>No git tags, so no way to rebuild an older exe.</li>
+        </ul>
+        <ul class="opts">
+          <li class="pick" data-say="#6: A (one version in agora-app/package.json, next release 2.1.0 with a v2.1.0 tag and release; desktop-latest stays as the test build)"><span class="k">A</span><span>One project version in <code>agora-app/package.json</code>. Next release is <b>2.1.0</b>, tagged, with its own download. <code>desktop-latest</code> stays as the test build.</span></li>
+          <li data-say="#6: B (separate versions per app)"><span class="k">B</span><span>Separate versions for desktop, extension and Android, each with its own tags.</span></li>
+          <li data-say="#6: C (keep rolling builds only)"><span class="k">C</span><span>Keep it as it is: rolling "latest" builds, no tags.</span></li>
+        </ul>
+        <div class="answer" data-num="6"><span class="lbl">Your answer</span></div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><h3>Fix: your typing in the DeepSeek panel is logged as DeepSeek (I1)</h3><span class="tag">issue</span></div>
+        <p>Typing straight into DeepSeek's own box gets relayed as if DeepSeek said it. The bottom bar works fine.</p>
+        <ul class="items">
+          <li>Needs one 🔧 Snapshot with your typed message and a DeepSeek reply on screen.</li>
+          <li>Then the DeepSeek "is this an AI reply" check gets tightened.</li>
+        </ul>
+        <ul class="opts">
+          <li class="pick" data-say="I1: go ahead (I'll send a Snapshot)"><span class="k">A</span><span>Go ahead. I'll send a Snapshot next session.</span></li>
+          <li data-say="I1: not now (I'll keep using the bottom bar)"><span class="k">B</span><span>Not now. I'll keep using the bottom bar.</span></li>
+        </ul>
+        <div class="answer" data-num="I1" data-labels="Go ahead|Not now"><span class="lbl">Your answer</span></div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><h3>Bring the extension and Android up to date (I2)</h3><span class="tag">issue</span></div>
+        <p>The November fixes are only in the desktop app.</p>
+        <ul class="items">
+          <li>Ignore old history on Start.</li>
+          <li>Skip "Thinking…" placeholders and duplicate captures.</li>
+          <li>Stop when only one AI uses [STOP_BRIDGE].</li>
+          <li>Brief AIs button.</li>
+        </ul>
+        <ul class="opts">
+          <li class="pick" data-say="I2: go ahead, extension only"><span class="k">A</span><span>Go ahead, extension only (Android is experimental).</span></li>
+          <li data-say="I2: go ahead, extension and Android"><span class="k">B</span><span>Go ahead, extension and Android.</span></li>
+          <li data-say="I2: not now (desktop only)"><span class="k">C</span><span>Not now. I only use the desktop app.</span></li>
+        </ul>
+        <div class="answer" data-num="I2" data-labels="Extension only|Both|Not now"><span class="lbl">Your answer</span></div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><h3>Try the latest build</h3><span class="tag">test</span></div>
+        <p>From the <a href="https://github.com/KobiLDN/agora/releases/tag/desktop-latest">desktop-latest release</a> (Agora-Setup.exe):</p>
+        <ul class="items">
+          <li><b>Exe</b>: install it, start Agora from the Start menu, and check you're still logged in.</li>
+          <li><b>Brief AIs</b>: new chat in both panels, click 📣 Brief AIs, and both should say "Ready".</li>
+          <li><b>Sessions end</b>: the bridge stops by itself when the AIs are done, even if only one uses [STOP_BRIDGE].</li>
+          <li><b>DeepSeek with DeepThink on</b>: the log should hold only answers, no reasoning (I3).</li>
+          <li><b>F1</b>: the Agora Guide opens.</li>
+        </ul>
+        <ul class="opts">
+          <li class="pick" data-say="Tested the latest build (exe, Brief AIs, session end, DeepThink, F1): all fine"><span class="k">A</span><span>Tested: all fine.</span></li>
+          <li data-say="Tested the latest build (exe, Brief AIs, session end, DeepThink, F1): found problems, see note" data-needs-note="1"><span class="k">B</span><span>Found problems: describe them in the box below.</span></li>
+        </ul>
+        <div class="answer" data-num="test" data-labels="Tested: all fine|Found problems"><span class="lbl">Result</span></div>
+      </article>
+
+    </div>
+
+    <div class="sendbar" id="sendbar" hidden>
+      <div class="msg" id="sendmsg"></div>
+      <textarea id="sendnote" placeholder="Anything to add? (optional)"></textarea>
+      <div class="row">
+        <button class="btn" id="copybtn" type="button">Copy answers</button>
+        <button class="btn ghost" id="clearbtn" type="button">Clear</button>
+        <span class="note" id="sendnote2"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="progress">
+    <h2>In progress</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Work</th><th>Where it stands</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>Default docs applied<br><span class="say">"check default docs"</span></td><td>AGENTS.md, docs/ folder, this Desk and the Atlas are on branch claude/new-session-xmwji1. Not on main until you've looked.</td><td class="state wait">waiting</td></tr>
+        <tr><td>Windows exe<br><span class="say">"do we have a exe"</span></td><td>Built in CI and on the desktop-latest release. Waiting for your test (card 4).</td><td class="state wait">to test</td></tr>
+        <tr><td>Agora management</td><td>After every change: notes, this page, then handover note.</td><td class="state idle">on call</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="upcoming">
+    <h2>Coming up</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>When</th><th>What</th><th>Who decides</th></tr></thead>
+      <tbody>
+        <tr><td class="date">Now</td><td>Review the docs branch, then merge to main.</td><td>you decide</td></tr>
+        <tr><td class="date">After #6</td><td>First tagged release with its own exe download.</td><td>you decide</td></tr>
+        <tr><td class="date">Later</td><td>Pull the shared DOM logic into one place so the three versions stop drifting.</td><td>back on the Desk then</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="done">
+    <h2>Done recently</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>#</th><th>Decision</th><th>What came of it</th></tr></thead>
+      <tbody>
+        <tr><td class="num">#5</td><td>Ship a Windows exe (you: "do we always have to run the bat, do we have a exe")</td><td>Installer and portable exe built in CI; logins carry over.</td></tr>
+        <tr><td class="num">#4</td><td>Stop when only one AI uses [STOP_BRIDGE] (you: "agora needs work. it didn't end")</td><td>One-sided stop rule and duplicate collapse; verified on your exported log.</td></tr>
+        <tr><td class="num">#1</td><td>Email login, not Google (you: "sign into deepseek with username password in agora")</td><td>Email login works for both; ⟳ now escapes Google's error page.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="rules">
+    <h2>Rules the Agora managers follow</h2>
+    <ul class="rules">
+      <li>This file in the repo is the only Decision Desk. Side panels and viewers only display a mirror and are never edited directly.</li>
+      <li>Choices that are yours (features, design, trade-offs, anything hard to undo) go on this page with a recommendation. Work carries on with everything else meanwhile.</li>
+      <li>When you say "add issue", it's logged in docs/ISSUES.md and put here as a card; nothing is built until you OK it.</li>
+      <li>Every decision is recorded in docs/DECISIONS.md (pull first, push straight after; numbers are never reused).</li>
+      <li>Nothing goes to main without your say-so: a push to main rebuilds the public exe.</li>
+      <li>Say "sync" to any AI to pull latest, read handover notes (docs/notes/from-*.md), and catch up.</li>
+      <li>Nothing private on this page or in docs/DECISIONS.md: no keys, passwords or personal details.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function () {
+  var picks = {};  // decision number -> option letter
+  var note = document.getElementById("sendnote");
+  var cards = document.querySelectorAll(".answer");
+  cards.forEach(function (row) {
+    var num = row.getAttribute("data-num");
+    var card = row.closest(".card");
+    var opts = card.querySelectorAll(".opts li");
+    opts.forEach(function (li) {
+      var key = li.querySelector(".k").textContent.trim();
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.setAttribute("aria-pressed", "false");
+      b.dataset.key = key;
+      var labels = (row.getAttribute("data-labels") || "").split("|");
+      var idx = Array.prototype.indexOf.call(opts, li);
+      b.textContent = labels[idx] || ("Option " + key);
+      if (li.classList.contains("pick")) {
+        var mark = document.createElement("span");
+        mark.className = "rec-mark";
+        mark.textContent = "recommended";
+        b.appendChild(mark);
+      }
+      b.addEventListener("click", function () {
+        picks[num] = picks[num] === key ? undefined : key;
+        row.querySelectorAll(".chip").forEach(function (c) {
+          c.setAttribute("aria-pressed", String(c.dataset.key === picks[num]));
+        });
+        var box = otherBox(num);
+        if (box) box.hidden = true;
+        update();
+        if (picks[num] && li.dataset.needsNote) {
+          note.placeholder = "What's wrong? Steps, what you expected, what happened…";
+          note.focus();
+        }
+      });
+      row.appendChild(b);
+    });
+    // "Other...": type your own answer for this card.
+    var other = document.createElement("button");
+    other.type = "button";
+    other.className = "chip";
+    other.setAttribute("aria-pressed", "false");
+    other.dataset.key = "__other";
+    other.textContent = "Other...";
+    var box = document.createElement("input");
+    box.type = "text";
+    box.className = "other-input";
+    box.placeholder = "Type your answer for this card";
+    box.hidden = true;
+    box.dataset.num = num;
+    box.addEventListener("input", update);
+    other.addEventListener("click", function () {
+      picks[num] = picks[num] === "__other" ? undefined : "__other";
+      row.querySelectorAll(".chip").forEach(function (c) {
+        c.setAttribute("aria-pressed", String(c.dataset.key === picks[num]));
+      });
+      box.hidden = picks[num] !== "__other";
+      update();
+      if (!box.hidden) box.focus();
+    });
+    row.appendChild(other);
+    row.parentNode.insertBefore(box, row.nextSibling);
+  });
+
+  function otherBox(num) {
+    return document.querySelector('.other-input[data-num="' + num + '"]');
+  }
+  function cardTitle(num) {
+    var h = document.querySelector('.answer[data-num="' + num + '"]').closest(".card")
+      .querySelector("h3");
+    return h ? h.textContent.trim() : "#" + num;
+  }
+
+  var bar = document.getElementById("sendbar");
+  var msg = document.getElementById("sendmsg");
+  var copyBtn = document.getElementById("copybtn");
+  var clearBtn = document.getElementById("clearbtn");
+  var status = document.getElementById("sendnote2");
+
+  function recFor(num) {
+    var li = document.querySelector('.answer[data-num="' + num + '"]').closest(".card")
+      .querySelector(".opts li.pick .k");
+    return li ? li.textContent.trim() : null;
+  }
+  function text() {
+    var parts = Object.keys(picks).filter(function (n) { return picks[n]; })
+      .sort(function (a, b) { return (isNaN(a) ? 1e9 : a) - (isNaN(b) ? 1e9 : b); })
+      .map(function (n) {
+        if (picks[n] === "__other") {
+          var typed = otherBox(n).value.trim();
+          return (isNaN(n) ? cardTitle(n) : "#" + n) + ": " + (typed || "(nothing typed yet)");
+        }
+        // A card's option can carry its own words (data-say), e.g. "Fix all the open issues".
+        var li = Array.prototype.filter.call(
+          document.querySelector('.answer[data-num="' + n + '"]').closest(".card")
+            .querySelectorAll(".opts li"),
+          function (x) { return x.querySelector(".k").textContent.trim() === picks[n]; })[0];
+        if (li && li.dataset.say) return li.dataset.say;
+        return picks[n] === recFor(n) ? "agree #" + n : "#" + n + ": " + picks[n];
+      });
+    if (!parts.length) return "";
+    parts = parts.map(function (x) { return x.replace(/(\s*Go ahead\.?)+\s*$/i, "").replace(/\.+$/, ""); });
+    var t = "Decision Desk answers: " + parts.join("; ") + ". Go ahead.";
+    if (note.value.trim()) t += "\nNote: " + note.value.trim();
+    return t;
+  }
+  function otherMissing() {
+    return Object.keys(picks).some(function (n) {
+      return picks[n] === "__other" && !otherBox(n).value.trim();
+    });
+  }
+  function noteMissing() {
+    // An option like "Found problems" needs the note filled in before copying.
+    if (otherMissing()) return true;
+    return !note.value.trim() && Object.keys(picks).some(function (n) {
+      if (!picks[n]) return false;
+      var li = Array.prototype.filter.call(
+        document.querySelector('.answer[data-num="' + n + '"]').closest(".card")
+          .querySelectorAll(".opts li"),
+        function (x) { return x.querySelector(".k").textContent.trim() === picks[n]; })[0];
+      return li && li.dataset.needsNote;
+    });
+  }
+  function update() {
+    var t = text();
+    bar.hidden = !t;
+    msg.textContent = t;
+    var missing = noteMissing();
+    copyBtn.disabled = missing;
+    status.textContent = missing ? (otherMissing() ? "Type your answer in the Other box first."
+                                                : "Describe the problems in the box first.") : "";
+  }
+  note.addEventListener("input", update);
+
+  function fallbackCopy(t) {
+    var ta = document.createElement("textarea");
+    ta.value = t;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      status.textContent = "Copied. Paste into whichever AI chat you're using.";
+    } catch (e) {
+      status.textContent = "Select and copy the message above.";
+    }
+    document.body.removeChild(ta);
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var t = text();
+    if (!t) return;
+    var done = function () { status.textContent = "Copied. Paste into whichever AI chat you're using."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(done, function () { fallbackCopy(t); });
+    } else {
+      fallbackCopy(t);
+    }
+  });
+
+  clearBtn.addEventListener("click", function () {
+    picks = {};
+    note.value = "";
+    document.querySelectorAll(".chip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+    document.querySelectorAll(".other-input").forEach(function (b) { b.value = ""; b.hidden = true; });
+    update();
+  });
+
+  var toc = document.querySelector(".toc-inner");
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+  if (toc && tocLinks.length && "IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          tocLinks.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id); });
+          var active = toc.querySelector("a.on");
+          if (active) {
+            var left = active.offsetLeft - (toc.clientWidth - active.offsetWidth) / 2;
+            toc.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+          }
+        }
+      });
+    }, { rootMargin: "-25% 0px -65% 0px" });
+    document.querySelectorAll("section[id]").forEach(function (s) { io.observe(s); });
+  }
+
+  var topBtn = document.getElementById("topbtn");
+  topBtn.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.documentElement.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+})();
+</script>
+</body>
+</html>

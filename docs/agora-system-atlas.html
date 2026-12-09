@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agora System Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: an engineer's atlas. One reading column; each figure full-width with its claim in the caption.
+   Teal = data that flows, green = verified/fixed, amber = a flaw or leftover, slate = structure.
+   Same visual family as the Decision Desk. */
+:root {
+  --bg: #f4f6f5; --surface: #ffffff; --ink: #17201c; --muted: #5b6862; --rule: #d6ddd9;
+  --data: #1f6f5c; --data-soft: #e1efea; --flaw: #a2560a; --flaw-soft: #fbecd9; --bad: #b4232c; --good: #2f7d32;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif; --body: "IBM Plex Sans", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111614; --surface: #19201d; --ink: #e4ebe7; --muted: #97a59e; --rule: #2c3531;
+  --data: #6cc4ab; --data-soft: #1b322b; --flaw: #e3a45a; --flaw-soft: #33271a; --bad: #f0747b; --good: #7cc47f; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111614; --surface: #19201d; --ink: #e4ebe7; --muted: #97a59e; --rule: #2c3531;
+  --data: #6cc4ab; --data-soft: #1b322b; --flaw: #e3a45a; --flaw-soft: #33271a; --bad: #f0747b; --good: #7cc47f; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.6; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 68px 72px; display: grid; gap: 48px; }
+header { display: grid; gap: 8px; max-width: 72ch; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: var(--display); font-size: clamp(32px, 6vw, 48px); line-height: 1.05; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 26px; line-height: 1.15; margin: 0 0 4px; text-wrap: balance; }
+h3 { font-size: 15px; margin: 0; }
+p { margin: 0; max-width: 72ch; }
+.lede { color: var(--muted); font-size: 16.5px; }
+section { display: grid; gap: 14px; }
+.kicker { font-family: var(--mono); font-size: 12px; color: var(--data); letter-spacing: .08em; text-transform: uppercase; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.scroll { overflow-x: auto; }
+figure svg { display: block; width: 100%; min-width: 720px; height: auto; color: var(--ink); }
+figcaption { font-size: 13.5px; color: var(--muted); max-width: 80ch; }
+/* SVG classes, styled from page tokens so both themes work */
+svg .box { fill: var(--surface); stroke: var(--rule); stroke-width: 1.5; }
+svg .grp { fill: none; stroke: var(--rule); stroke-width: 1.2; stroke-dasharray: 4 4; }
+svg .dbox { fill: var(--data-soft); stroke: var(--data); stroke-width: 1.5; }
+svg .fbox { fill: var(--flaw-soft); stroke: var(--flaw); stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg .gbox { fill: var(--data-soft); stroke: var(--good); stroke-width: 2; }
+svg .t { fill: currentColor; font-family: var(--body); font-size: 13px; }
+svg .tb { fill: currentColor; font-family: var(--body); font-size: 13.5px; font-weight: 600; }
+svg .tm { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+svg .th { fill: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: .08em; }
+svg .tf { fill: var(--flaw); font-family: var(--mono); font-size: 11px; font-weight: 600; }
+svg .td { fill: var(--data); font-family: var(--mono); font-size: 11px; font-weight: 600; }
+svg .e { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+svg .ed { stroke: var(--data); stroke-width: 2; fill: none; }
+svg .ef { stroke: var(--flaw); stroke-width: 1.8; fill: none; stroke-dasharray: 5 4; }
+svg .ax { stroke: var(--rule); stroke-width: 2; }
+svg .tick { stroke: var(--rule); stroke-width: 1; }
+svg .dot { fill: var(--data); } svg .dotf { fill: var(--flaw); } svg .dotp { fill: var(--ink); }
+svg .ahd { fill: var(--data); } svg .ahm { fill: var(--muted); } svg .ahf { fill: var(--flaw); }
+svg .strike { stroke: var(--bad); stroke-width: 2.5; }
+/* directory map */
+.dirs { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.dir { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.dir.leftover { border-color: var(--flaw); border-style: dashed; background: var(--flaw-soft); }
+.dir h3 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.dir h3 span { font-family: var(--mono); font-size: 11.5px; color: var(--muted); font-weight: 400; }
+.dir ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-family: var(--mono); font-size: 12.5px; }
+.dir li { overflow-wrap: anywhere; }
+.dir li small { font-family: var(--body); color: var(--muted); font-size: 12px; }
+.dir p { font-size: 13px; color: var(--muted); }
+/* flaws / audit findings */
+.flaws { display: grid; gap: 10px; }
+.flaw { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--flaw); border-radius: 6px; padding: 12px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: start; }
+.flaw.hi { border-left-color: var(--bad); }
+.flaw.ok { border-left-color: var(--good); }
+.flaw.part { border-left-color: var(--flaw); }
+.flaw p { grid-column: 1 / -1; font-size: 14px; color: var(--muted); }
+.sev { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; background: var(--flaw-soft); color: var(--flaw); }
+.sev.hi { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+.sev.ok { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+.sev.part { background: var(--flaw-soft); color: var(--flaw); }
+/* roadmap */
+.steps { display: grid; gap: 8px; counter-reset: s; padding: 0; margin: 0; list-style: none; }
+.steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 14px 10px 52px; position: relative; }
+.steps li::before { content: counter(s); position: absolute; left: 14px; top: 9px; width: 26px; height: 26px; border-radius: 50%; background: var(--data-soft); color: var(--data); font-family: var(--mono); font-weight: 600; display: grid; place-items: center; font-size: 13px; }
+.steps li b { display: block; }
+.steps li span { color: var(--muted); font-size: 13.5px; }
+.tag { font-family: var(--mono); font-size: 11px; color: var(--data); }
+pre.layout { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; overflow-x: auto; color: var(--ink); }
+pre.layout em { color: var(--muted); font-style: normal; }
+code { font-family: var(--mono); font-size: .92em; }
+a { color: var(--data); }
+/* contents bar: fixed at top, scrolls sideways on small screens */
+html { scroll-behavior: smooth; }
+section { scroll-margin-top: 68px; }
+.toc { position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+  background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+.toc-inner { max-width: 1040px; margin: 0 auto; display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; scrollbar-width: none; }
+.toc-inner::-webkit-scrollbar { display: none; }
+.toc a { flex: none; font-family: var(--mono); font-size: 12px; color: var(--ink); text-decoration: none; padding: 5px 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); white-space: nowrap; }
+.toc a b { color: var(--data); font-weight: 600; margin-right: 2px; }
+.toc a:hover, .toc a.on { border-color: var(--data); background: var(--data-soft); }
+.top-btn { flex: none; font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 5px 10px;
+  border-radius: 999px; cursor: pointer; border: 1px solid var(--data); background: var(--data-soft);
+  color: var(--data); white-space: nowrap; }
+.top-btn:hover { background: var(--data); color: var(--surface); }
+.top-btn:focus-visible { outline: 2px solid var(--data); outline-offset: 2px; }
+footer { color: var(--muted); font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) { figure { transition: border-color .2s; } figure:hover { border-color: var(--muted); } }
+</style>
+</head>
+<body>
+
+<!-- Agora System Atlas. Guide: SYSTEM-ATLAS.md in KobiLDN/default-documentation.
+     Keep in git at docs/agora-system-atlas.html; panels only display a mirror. -->
+<nav class="toc" aria-label="Contents">
+  <div class="toc-inner">
+    <button class="top-btn" id="topbtn" type="button" aria-label="Back to top">↑ Top</button>
+    <a href="#s1"><b>1</b> Data flow</a>
+    <a href="#s2"><b>2</b> Lifecycle</a>
+    <a href="#s3"><b>3</b> Folders</a>
+    <a href="#s4"><b>4</b> Workflow</a>
+    <a href="#s5"><b>5</b> Known flaws</a>
+    <a href="#s6"><b>6</b> Order of work</a>
+  </div>
+</nav>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Agora · read from the live repo, 2026-12-09</div>
+    <h1>Agora System Atlas</h1>
+    <p class="lede">Agora watches two real chat sites, DeepSeek and Claude. When one finishes a reply, Agora types it into the other, with you moderating from a bottom bar. The desktop app is the reference version; the Chrome extension and Android app share its design but lag behind on fixes.</p>
+  </header>
+
+  <section id="s1">
+    <div class="kicker">1 · Data flow</div>
+    <h2>Capture in the page, decide in the relay, inject into the other page</h2>
+    <p>Each AI panel runs a small script that waits for a reply to finish and cleans it up. The relay engine decides whether to pass it on (duplicates, stop signals, turn limit), labels it, waits the turn delay, and has the other panel's script type and send it. Everything is logged.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 1000 340" role="img" aria-label="Agora desktop data flow: replies captured in each AI panel by site.js pass to bridge.js, which injects them into the other panel and writes the log.">
+        <defs>
+          <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahm"/></marker>
+          <marker id="a1d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahd"/></marker>
+          <marker id="a1f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahf"/></marker>
+        </defs>
+        <text class="th" x="20" y="32">SOURCES</text>
+        <text class="th" x="250" y="32">CAPTURE · preload/site.js</text>
+        <text class="th" x="510" y="32">RELAY · lib/bridge.js</text>
+        <text class="th" x="770" y="32">OUTPUTS</text>
+
+        <rect class="box" x="20" y="50" width="180" height="56" rx="6"/>
+        <text class="tb" x="32" y="74">DeepSeek panel</text><text class="tm" x="32" y="92">chat.deepseek.com</text>
+        <rect class="box" x="20" y="122" width="180" height="56" rx="6"/>
+        <text class="tb" x="32" y="146">Claude panel</text><text class="tm" x="32" y="164">claude.ai</text>
+        <rect class="box" x="20" y="194" width="180" height="56" rx="6"/>
+        <text class="tb" x="32" y="218">You</text><text class="tm" x="32" y="236">bottom bar · voice cmds</text>
+
+        <rect class="gbox" x="250" y="50" width="210" height="128" rx="8"/>
+        <text class="tb" x="264" y="76">Wait for a finished reply</text>
+        <text class="td" x="264" y="100">drops echoes</text>
+        <text class="td" x="264" y="120">drops placeholders</text>
+        <text class="td" x="264" y="140">strips reasoning blocks</text>
+        <text class="td" x="264" y="160">ignores history on Start</text>
+
+        <rect class="fbox" x="250" y="236" width="210" height="76" rx="6"/>
+        <text class="tf" x="262" y="258">I1 · OPEN</text>
+        <text class="t" x="262" y="280">typing in DeepSeek panel</text>
+        <text class="tm" x="262" y="292">is read as a DeepSeek reply</text>
+
+        <rect class="dbox" x="510" y="50" width="210" height="200" rx="8"/>
+        <text class="tb" x="524" y="76">Decide and pass on</text>
+        <text class="tm" x="524" y="100">dedupe: 60s exact · 5s near</text>
+        <text class="tm" x="524" y="122">stop: both end [STOP_BRIDGE]</text>
+        <text class="tm" x="524" y="140">  or one twice, other brief</text>
+        <text class="tm" x="524" y="162">max turns · stop / resume</text>
+        <text class="tm" x="524" y="184">label [Claude]: / [Human]:</text>
+        <text class="td" x="524" y="210">wait turn delay → inject</text>
+        <text class="tm" x="524" y="232">Brief AIs sends setup first</text>
+
+        <rect class="box" x="770" y="50" width="210" height="56" rx="6"/>
+        <text class="tb" x="782" y="74">Other AI panel</text><text class="tm" x="782" y="92">site.js types + sends</text>
+        <rect class="box" x="770" y="122" width="210" height="56" rx="6"/>
+        <text class="tb" x="782" y="146">Conversation log</text><text class="tm" x="782" y="164">agora-state.json (200 max)</text>
+        <rect class="box" x="770" y="194" width="210" height="56" rx="6"/>
+        <text class="tb" x="782" y="218">Exports · Snapshot</text><text class="tm" x="782" y="236">MD / JSON → Downloads</text>
+
+        <line class="e" x1="200" y1="78" x2="246" y2="78" marker-end="url(#a1)"/>
+        <line class="e" x1="200" y1="150" x2="246" y2="150" marker-end="url(#a1)"/>
+        <line class="ed" x1="460" y1="114" x2="506" y2="114" marker-end="url(#a1d)"/>
+        <line class="e" x1="200" y1="222" x2="506" y2="222" marker-end="url(#a1)"/>
+        <path class="ef" d="M200,92 C226,120 226,236 246,262" marker-end="url(#a1f)"/>
+        <line class="ed" x1="720" y1="78" x2="766" y2="78" marker-end="url(#a1d)"/>
+        <line class="ed" x1="720" y1="150" x2="766" y2="150" marker-end="url(#a1d)"/>
+        <line class="e" x1="720" y1="222" x2="766" y2="222" marker-end="url(#a1)"/>
+      </svg>
+      </div>
+      <figcaption>The green box is what keeps the conversation clean: without it the AIs would receive their own words, placeholders, and old history. The amber path is the one known leak (I1): your own typing in the DeepSeek panel slips through as an AI reply, so type in the bottom bar instead.</figcaption>
+    </figure>
+  </section>
+
+  <section id="s2">
+    <div class="kicker">2 · Lifecycle</div>
+    <h2>A session, and how a change reaches your PC</h2>
+    <p>Nothing runs on a schedule. A session runs while you're there; a build runs when code is pushed to main.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 1000 250" role="img" aria-label="Top: session steps from new chat to the bridge stopping. Bottom: push to main triggers the Windows build which replaces the desktop-latest download.">
+        <text class="th" x="20" y="24">SESSION</text>
+        <line class="ax" x1="40" y1="74" x2="960" y2="74"/>
+        <circle class="dotp" cx="80" cy="74" r="5"/><text class="tb" x="80" y="56" text-anchor="middle">New chat ×2</text><text class="tm" x="80" y="96" text-anchor="middle">in each panel</text>
+        <circle class="dotp" cx="250" cy="74" r="5"/><text class="tb" x="250" y="56" text-anchor="middle">🗑️ Clear log</text><text class="tm" x="250" y="96" text-anchor="middle">Agora's log only</text>
+        <circle class="dot" cx="420" cy="74" r="5"/><text class="tb" x="420" y="56" text-anchor="middle">📣 Brief AIs</text><text class="tm" x="420" y="96" text-anchor="middle">both reply Ready</text>
+        <circle class="dot" cx="590" cy="74" r="5"/><text class="tb" x="590" y="56" text-anchor="middle">🔗 Start Bridge</text><text class="tm" x="590" y="96" text-anchor="middle">old history ignored</text>
+        <circle class="dot" cx="760" cy="74" r="5"/><text class="tb" x="760" y="56" text-anchor="middle">Relay turns</text><text class="tm" x="760" y="96" text-anchor="middle">capture→delay→inject</text>
+        <circle class="dot" cx="920" cy="74" r="5"/><text class="tb" x="920" y="56" text-anchor="middle">Bridge stops</text><text class="tm" x="920" y="96" text-anchor="middle">token·max·stop</text>
+
+        <text class="th" x="20" y="144">BUILD</text>
+        <line class="ax" x1="40" y1="194" x2="960" y2="194"/>
+        <circle class="dotp" cx="80" cy="194" r="5"/><text class="tb" x="80" y="176" text-anchor="middle">Push to main</text><text class="tm" x="80" y="216" text-anchor="middle">agora-app/** changed</text>
+        <circle class="dot" cx="290" cy="194" r="5"/><text class="tb" x="290" y="176" text-anchor="middle">desktop.yml</text><text class="tm" x="290" y="216" text-anchor="middle">windows-latest · ~5 min</text>
+        <circle class="dot" cx="500" cy="194" r="5"/><text class="tb" x="500" y="176" text-anchor="middle">electron-builder</text><text class="tm" x="500" y="216" text-anchor="middle">Setup.exe + portable</text>
+        <circle class="dotf" cx="710" cy="194" r="5"/><text class="tb" x="710" y="176" text-anchor="middle">desktop-latest</text><text class="tf" x="710" y="216" text-anchor="middle">replaced every time</text>
+        <circle class="dotp" cx="920" cy="194" r="5"/><text class="tb" x="920" y="176" text-anchor="middle">You download</text><text class="tm" x="920" y="216" text-anchor="middle">Run anyway</text>
+      </svg>
+      </div>
+      <figcaption>Brief AIs before Start is what makes sessions end cleanly: Claude follows the stop rule when it comes from you. The amber step is the release gap: there's only ever one exe, so a bad push replaces a good build (Decision #6). The Android APK follows the same path via android.yml → android-latest.</figcaption>
+    </figure>
+  </section>
+
+  <section id="s3">
+    <div class="kicker">3 · Directory map</div>
+    <h2>Where every file lives</h2>
+    <p>Grouped by role. Only auto-discovered files sit at the root; all docs, records, notes, the Decision Desk, and this Atlas live under <code>docs/</code>.</p>
+    <div class="dirs">
+      <div class="dir">
+        <h3>Desktop app <span>agora-app/</span></h3>
+        <ul>
+          <li>main.js <small>window, panels, UA, menu</small></li>
+          <li>lib/bridge.js <small>relay engine</small></li>
+          <li>lib/store.js <small>saved state</small></li>
+          <li>preload/site.js <small>capture + inject</small></li>
+          <li>preload/console.js <small>UI ↔ main</small></li>
+          <li>ui/ <small>console, help guide</small></li>
+          <li>Agora.bat · build/icon.png</li>
+        </ul>
+      </div>
+      <div class="dir">
+        <h3>Chrome extension <span>ai-conversation-bridge/</span></h3>
+        <ul>
+          <li>background.js <small>relay (service worker)</small></li>
+          <li>content.js <small>capture + inject</small></li>
+          <li>popup.* · console.* <small>controls</small></li>
+          <li>manifest.json <small>MV3, v1.0.0</small></li>
+        </ul>
+      </div>
+      <div class="dir">
+        <h3>Android app <span>agora-android/</span></h3>
+        <ul>
+          <li>MainActivity.kt <small>WebViews, tabs</small></li>
+          <li>Bridge.kt <small>relay</small></li>
+          <li>assets/site-inject.js <small>capture + inject</small></li>
+        </ul>
+      </div>
+      <div class="dir">
+        <h3>CI &amp; releases <span>.github/workflows/</span></h3>
+        <ul>
+          <li>desktop.yml <small>→ desktop-latest</small></li>
+          <li>android.yml <small>→ android-latest</small></li>
+        </ul>
+        <p>Builds never live in the repo.</p>
+      </div>
+      <div class="dir">
+        <h3>Docs &amp; Desk <span>docs/</span></h3>
+        <ul>
+          <li>README.md · AGENTS.md · CLAUDE.md · LICENSE <small>at root</small></li>
+          <li>docs/ARCHITECTURE.md · docs/CHANGELOG.md</li>
+          <li>docs/DECISIONS.md · docs/ISSUES.md</li>
+          <li>docs/notes/from-claude.md</li>
+          <li>docs/agora-decision-desk.html</li>
+          <li>docs/agora-system-atlas.html <small>this page</small></li>
+        </ul>
+      </div>
+      <div class="dir leftover">
+        <h3>Left over <span>2 items</span></h3>
+        <ul>
+          <li>ai-conversation-bridge/inject.js <small>3-line stub, never used</small></li>
+          <li>chats/ <small>on your PC only; now git-ignored</small></li>
+        </ul>
+        <p>inject.js can be deleted (and its manifest entry) whenever the extension is next touched.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="s4">
+    <div class="kicker">4 · Workflow &amp; AI sessions</div>
+    <h2>How a request becomes a new exe</h2>
+    <p>You ask in a Claude session. Claude works on its own branch, records decisions in <code>docs/</code>, and leaves a handover in <code>docs/notes/from-claude.md</code>. Only when you say so does it reach main, and main rebuilds the download.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 1000 220" role="img" aria-label="Workflow: you ask, Claude builds on a branch, you review, main triggers CI, a Try the latest build card comes back to you.">
+        <defs>
+          <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahm"/></marker>
+          <marker id="a4d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahd"/></marker>
+        </defs>
+        <rect class="dbox" x="20" y="50" width="130" height="58" rx="8"/><text class="tb" x="85" y="75" text-anchor="middle">You</text><text class="tm" x="85" y="93" text-anchor="middle">chat · Desk answers</text>
+        <rect class="box" x="200" y="50" width="160" height="58" rx="8"/><text class="tb" x="280" y="75" text-anchor="middle">Claude session</text><text class="tm" x="280" y="93" text-anchor="middle">records + builds</text>
+        <rect class="box" x="410" y="50" width="140" height="58" rx="8"/><text class="tb" x="480" y="75" text-anchor="middle">claude/ branch</text><text class="tm" x="480" y="93" text-anchor="middle">node --check</text>
+        <rect class="gbox" x="600" y="50" width="170" height="58" rx="8"/><text class="tb" x="685" y="75" text-anchor="middle">Your OK</text><text class="td" x="685" y="93" text-anchor="middle">before main</text>
+        <rect class="dbox" x="820" y="50" width="150" height="58" rx="8"/><text class="tb" x="895" y="75" text-anchor="middle">main → CI</text><text class="tm" x="895" y="93" text-anchor="middle">new exe + Test card</text>
+        <line class="ed" x1="150" y1="79" x2="196" y2="79" marker-end="url(#a4d)"/>
+        <line class="e" x1="360" y1="79" x2="406" y2="79" marker-end="url(#a4)"/>
+        <line class="e" x1="550" y1="79" x2="596" y2="79" marker-end="url(#a4)"/>
+        <line class="ed" x1="770" y1="79" x2="816" y2="79" marker-end="url(#a4d)"/>
+        <rect class="grp" x="200" y="136" width="570" height="54" rx="8"/>
+        <text class="tb" x="216" y="158">Handover: docs/notes/from-claude.md · "sync" catches any AI up</text>
+        <text class="tm" x="216" y="176">Real behavior is only proven in the app against the live sites: you test, then "all fine"</text>
+      </svg>
+      </div>
+      <figcaption>One AI manages Agora, so there's no cross-review step. Your OK before main is the check instead, and the Test card after each build closes the loop.</figcaption>
+    </figure>
+  </section>
+
+  <section id="s5">
+    <div class="kicker">5 · Known flaws &amp; past findings</div>
+    <h2>5 fixed, 1 partial, 3 open</h2>
+    <p>From live sessions in July and November 2026 and the exported logs you shared. The biggest standing risk is that DeepSeek or Claude change their page and capture silently stops.</p>
+    <div class="flaws">
+      <div class="flaw ok"><h3>Sessions never ended</h3><span class="sev ok">fixed · #4</span><p>Was: the AIs said goodbye for many turns because Claude ignored [STOP_BRIDGE]. <b>Now:</b> one-sided stop rule and Brief AIs; verified by replaying your log.</p></div>
+      <div class="flaw ok"><h3>"Thinking…" captured as a reply</h3><span class="sev ok">fixed</span><p>Was: DeepSeek's placeholder was forwarded as its answer. <b>Now:</b> short status text is ignored until the real reply lands.</p></div>
+      <div class="flaw ok"><h3>Old history re-sent on Start</h3><span class="sev ok">fixed · #3</span><p>Was: a stale on-screen message got forwarded. <b>Now:</b> Start Bridge marks everything on screen as already seen.</p></div>
+      <div class="flaw ok"><h3>DeepSeek "Abnormal usage environment"</h3><span class="sev ok">fixed · #2</span><p>Was: Electron's user-agent was flagged. <b>Now:</b> panels present as plain Chrome.</p></div>
+      <div class="flaw ok"><h3>Needed Node to start the app</h3><span class="sev ok">fixed · #5</span><p>Was: npm start or Agora.bat. <b>Now:</b> Agora-Setup.exe from CI, logins kept.</p></div>
+      <div class="flaw part"><h3>Google sign-in</h3><span class="sev part">partial · #1</span><p><b>Fixed:</b> the panel can always escape Google's error page with ⟳. <b>Still open:</b> Google blocks the email step, so email login is the route.</p></div>
+      <div class="flaw hi"><h3>Your typing in the DeepSeek panel logged as DeepSeek</h3><span class="sev hi">open · I1</span><p>It's sent to Claude as if DeepSeek said it. Needs a Snapshot to fix (step 2).</p></div>
+      <div class="flaw"><h3>Extension and Android behind</h3><span class="sev">open · I2</span><p>None of the November fixes are ported (step 3).</p></div>
+      <div class="flaw"><h3>No way back to an earlier exe</h3><span class="sev">open · #6</span><p>desktop-latest is replaced on every push to main (step 1).</p></div>
+    </div>
+  </section>
+
+  <section id="s6">
+    <div class="kicker">6 · Order of work</div>
+    <h2>Smallest risk first</h2>
+    <ol class="steps">
+      <li><b>Docs in line with the kit</b><span>AGENTS.md, docs/, Desk and this Atlas, on the branch for review.</span> <span class="tag">in progress</span></li>
+      <li><b>Pick a release scheme (#6) and tag 2.1.0</b><span>Gives a fixed download to fall back to before more changes land.</span> <span class="tag">to do</span></li>
+      <li><b>Fix I1 from a Snapshot</b><span>Small change in the DeepSeek capture check once the evidence is in.</span> <span class="tag">to do</span></li>
+      <li><b>Port the November fixes to the extension (I2)</b><span>Same logic, different host; Android after, if wanted.</span> <span class="tag">to do</span></li>
+      <li><b>One shared copy of the DOM logic</b><span>Stops the three versions drifting. Bigger refactor, so it comes last.</span> <span class="tag">on hold</span></li>
+    </ol>
+  </section>
+
+  <footer>Read from <code>KobiLDN/agora</code> on 2026-12-09. Keep this file in git under <code>docs/agora-system-atlas.html</code>; panels only display a mirror.</footer>
+</div>
+
+<script>
+/* highlight the section in view */
+(() => {
+  const toc = document.querySelector('.toc-inner');
+  const links = [...document.querySelectorAll('.toc a')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+      const active = toc?.querySelector('a.on');
+      if (toc && active) {
+        const left = active.offsetLeft - (toc.clientWidth - active.offsetWidth) / 2;
+        toc.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      }
+    }
+  }), { rootMargin: '-30% 0px -60% 0px' });
+  document.querySelectorAll('section[id]').forEach(s => io.observe(s));
+  const topBtn = document.getElementById('topbtn');
+  topBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.documentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+})();
+</script>
+</body>
+</html>

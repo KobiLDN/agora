@@ -1,0 +1,39 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+.claude/settings.local.json
+
+# --- Real conversations: exported logs and debug snapshots ---
+chats/
+agora-*.md
+agora-*.json
+
+# --- OS / editor junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# --- Builds: releases\agora-X.Y.Z\ (rebuildable from the vX.Y.Z git tag) ---
+releases/
+
+# --- Logs and temp ---
+*.log
+*.tmp
+tmp/
+temp/
+
+# --- Node ---
+node_modules/
+dist/
+# (no bare "build/": agora-app/build/ holds the app icon)
+
+# --- Packaged output (browser extensions, archives) ---
+*.zip
+*.crx

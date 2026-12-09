@@ -1,5 +1,27 @@
 # Changelog
 
+<!-- Newest first. Write changes under "Unreleased" as you go; a release moves them under its
+     version. Date format: YYYY-MM-DD. Version scheme is Decision #6 (docs/DECISIONS.md). -->
+
+## Unreleased
+
+All desktop app (`agora-app/`) unless noted. The extension and Android app don't have these yet (docs/ISSUES.md I2).
+
+### Added
+- **Windows exe** (2026-11-12): CI builds `Agora-Setup.exe` (installer with Start menu and desktop shortcuts) and a portable `Agora.exe` and publishes them to the `desktop-latest` release. No more `npm start` needed. Logins are shared with the npm version because the app data folder is pinned to `%APPDATA%\agora-app`.
+- **Help → Agora Guide (F1)** (2026-11-12): a guide to every button, the voice commands, how sessions end, logging in, and troubleshooting.
+- **📣 Brief AIs** (2026-11-10): tells each AI what Agora is, who it's talking to, the labels, and the `[STOP_BRIDGE]` rule before a session. Greyed out while the bridge runs.
+- **Agora.bat** (2026-07-16): double-click launcher that installs on first run, then starts the app.
+- Docs reorganised to the default-documentation kit: `AGENTS.md`, `docs/` (architecture, decisions, issues, notes, Decision Desk, System Atlas), MIT `LICENSE`, root `.gitignore` that keeps `chats/` and exported logs out of git.
+
+### Fixed
+- **Sessions that never ended** (2026-11-12): if one AI signals `[STOP_BRIDGE]` twice and the other only replies briefly in between, the bridge now stops. Claude often ignores the token unless the owner asked for it.
+- **DeepSeek reasoning leaking into relayed messages** (2026-11-12): think/reasoning blocks are stripped before capture.
+- **Duplicate captures** (2026-11-12): two near-identical captures from the same AI within 5 seconds collapse into one log entry and one forward.
+- **"Thinking…" placeholders captured as replies** (2026-11-10): short status text is ignored until the real reply arrives.
+- **⟳ trapped on Google's error page** (2026-11-10): ⟳ now goes back to the site's home page instead of reloading the current one.
+- **Google sign-in** (2026-11-10): the panels present as Firefox on Google's login pages. This gets past the first screen, but Google still blocks the email step, so email login on each site is the supported route (Decision #1).
+
 ## v2.0 — 2026-07-13
 
 Two new form factors beyond the Chrome extension, both sharing the extension's battle-tested DOM logic.

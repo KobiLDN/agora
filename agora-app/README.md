@@ -11,14 +11,16 @@ The Electron version of the [AI Conversation Bridge extension](../ai-conversatio
 | Hidden-tab timer throttling stalls capture | Panels are always rendered in the app window |
 | Tab detection / Sync Tabs / stale tab IDs | The app owns its panels — nothing to detect or lose |
 
-All the battle-tested DOM logic (selector chains, echo guards, streaming-stability capture, structural text extraction — see the [CHANGELOG](../CHANGELOG.md)) ports over unchanged in `preload/site.js`.
+All the battle-tested DOM logic (selector chains, echo guards, streaming-stability capture, structural text extraction — see the [CHANGELOG](../docs/CHANGELOG.md)) ports over unchanged in `preload/site.js`.
 
 ## Run it
 
-Requires [Node.js](https://nodejs.org/) (LTS is fine).
+Easiest: download **[Agora-Setup.exe](https://github.com/KobiLDN/agora/releases/download/desktop-latest/Agora-Setup.exe)** (built in CI; Windows may say "More info → Run anyway").
+
+From source, with [Node.js](https://nodejs.org/) LTS:
 
 ```cmd
-cd /d "G:\My Drive\coding\ai\Agora\agora-app"
+cd /d C:\github\agora\agora-app
 npm install
 npm start
 ```
@@ -62,6 +64,6 @@ agora-app/
 ## Known caveats (v0.1)
 
 - **Unvalidated core assumption**: whether claude.ai and chat.deepseek.com fully work inside `WebContentsView` (rendering, login, streaming) needs this first real run — that's the point of this prototype. If a site refuses to work, that finding goes straight to #20.
-- **Google/OAuth sign-in may be blocked** inside embedded views ("disallowed_useragent"). Use email-based login if that happens.
-- No auto-update, packaging, or code signing yet — run from source with `npm start`.
+- **Google sign-in is blocked** inside the panels ("This browser or app may not be secure"). Use email login. See [Decision #1](../docs/DECISIONS.md).
+- No auto-update or code signing. The exe from CI is unsigned, so SmartScreen warns on first run.
 - The extension remains the zero-install option; the app is the "one window, no tab juggling" option. Both share the same DOM logic and will drift unless changes are ported both ways — if this prototype validates, extracting the shared logic into one place is the next step.
